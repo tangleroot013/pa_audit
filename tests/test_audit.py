@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from pa_audit.eob.audit import ForensicClaimAuditor, PIIScrubber
@@ -26,11 +27,16 @@ def test_fmv_calculation():
 def test_audit_claim_pass():
     pfs = {"72148": FeeScheduleItem("72148", "MRI", 350.0, 275.0)}
     auditor = ForensicClaimAuditor(pfs, [])
-    r = auditor.audit_claim({
-        "claim_id": "T1", "patient_id": "P1",
-        "billed_amount": 360.0, "cpt_code": "72148",
-        "is_facility": False, "gpci": 1.0,
-    })
+    r = auditor.audit_claim(
+        {
+            "claim_id": "T1",
+            "patient_id": "P1",
+            "billed_amount": 360.0,
+            "cpt_code": "72148",
+            "is_facility": False,
+            "gpci": 1.0,
+        }
+    )
     assert r.risk_category == "PASS"
     assert not r.nsa_violation
 
@@ -38,12 +44,18 @@ def test_audit_claim_pass():
 def test_audit_claim_critical():
     pfs = {"72148": FeeScheduleItem("72148", "MRI", 350.0, 275.0)}
     auditor = ForensicClaimAuditor(pfs, [])
-    r = auditor.audit_claim({
-        "claim_id": "T2", "patient_id": "P2",
-        "billed_amount": 950.0, "cpt_code": "72148",
-        "is_facility": False, "gpci": 1.0,
-        "is_emergency": True, "is_out_of_network": True,
-    })
+    r = auditor.audit_claim(
+        {
+            "claim_id": "T2",
+            "patient_id": "P2",
+            "billed_amount": 950.0,
+            "cpt_code": "72148",
+            "is_facility": False,
+            "gpci": 1.0,
+            "is_emergency": True,
+            "is_out_of_network": True,
+        }
+    )
     assert r.risk_category == "CRITICAL_OVERCHARGE"
     assert r.nsa_violation
     assert len(r.violations) >= 1

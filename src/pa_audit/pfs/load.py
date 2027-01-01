@@ -1,9 +1,9 @@
 """MPFS / fee schedule loader and FMV calculator."""
+
 import csv
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict
 
 
 @dataclass
@@ -16,11 +16,11 @@ class FeeScheduleItem:
 
 class FeeScheduleLoader:
     @staticmethod
-    def load_pfs_csv(file_path: Path) -> Dict[str, FeeScheduleItem]:
-        pfs: Dict[str, FeeScheduleItem] = {}
+    def load_pfs_csv(file_path: Path) -> dict[str, FeeScheduleItem]:
+        pfs: dict[str, FeeScheduleItem] = {}
         if not file_path.exists():
             return pfs
-        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+        with open(file_path, encoding="utf-8", errors="ignore") as f:
             for row in csv.DictReader(f):
                 code = (row.get("cpt_code") or row.get("code") or "").strip()
                 if not code:
@@ -28,17 +28,19 @@ class FeeScheduleLoader:
                 pfs[code] = FeeScheduleItem(
                     cpt_code=code,
                     description=(row.get("description") or "").strip(),
-                    non_facility_price=float(row.get("non_facility_price") or row.get("nf_price") or 0),
+                    non_facility_price=float(
+                        row.get("non_facility_price") or row.get("nf_price") or 0
+                    ),
                     facility_price=float(row.get("facility_price") or row.get("f_price") or 0),
                 )
         return pfs
 
     @staticmethod
-    def load_pfs_json(file_path: Path) -> Dict[str, FeeScheduleItem]:
+    def load_pfs_json(file_path: Path) -> dict[str, FeeScheduleItem]:
         if not file_path.exists():
             return {}
         data = json.loads(file_path.read_text())
-        pfs: Dict[str, FeeScheduleItem] = {}
+        pfs: dict[str, FeeScheduleItem] = {}
         items = data if isinstance(data, list) else data.get("items", [])
         for item in items:
             code = item.get("cpt_code", "").strip()

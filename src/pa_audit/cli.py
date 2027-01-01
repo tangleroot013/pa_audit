@@ -1,12 +1,13 @@
 """CLI entry point: pa-audit or python -m pa_audit."""
+
 import argparse
 import json
 from pathlib import Path
 
 from pa_audit.eob.audit import ForensicClaimAuditor
 from pa_audit.ncci.parse import NCCIParser
-from pa_audit.pfs.load import FeeScheduleLoader
 from pa_audit.pa.rating_areas import get_multiplier
+from pa_audit.pfs.load import FeeScheduleLoader
 
 
 def main():
@@ -43,8 +44,9 @@ def main():
     elif args.command == "batch":
         _run_batch(args)
     elif args.command == "report":
-        from pa_audit.report.generator import generate
         from pa_audit.pa.rating_areas import get_multiplier
+        from pa_audit.report.generator import generate
+
         generate(Path(args.ledger), Path(args.output), args.ra, get_multiplier(args.ra))
     else:
         parser.print_help()
@@ -123,10 +125,30 @@ def _run_batch(args):
         claim = json.loads(f.read_text())
         claim.setdefault("gpci", gpci)
         r = auditor.audit_claim(claim)
-        results.append({"file": f.name, "claim_id": r.claim_id, "risk": r.risk_category, "variance_pct": r.variance_pct, "nsa_violation": r.nsa_violation})
+        results.append(
+            {
+                "file": f.name,
+                "claim_id": r.claim_id,
+                "risk": r.risk_category,
+                "variance_pct": r.variance_pct,
+                "nsa_violation": r.nsa_violation,
+            }
+        )
         if args.ledger:
             with open(args.ledger, "a") as ledger:
-                ledger.write(json.dumps({"file": f.name, "claim_id": r.claim_id, "risk": r.risk_category, "variance_pct": r.variance_pct, "nsa_violation": r.nsa_violation, "violations": r.violations}) + "\n")
+                ledger.write(
+                    json.dumps(
+                        {
+                            "file": f.name,
+                            "claim_id": r.claim_id,
+                            "risk": r.risk_category,
+                            "variance_pct": r.variance_pct,
+                            "nsa_violation": r.nsa_violation,
+                            "violations": r.violations,
+                        }
+                    )
+                    + "\n"
+                )
     print(json.dumps({"total": len(results), "results": results}, indent=2))
 
 

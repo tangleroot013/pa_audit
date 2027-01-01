@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+
 from jinja2 import Template
 
 TPL = """<!DOCTYPE html>
@@ -36,10 +37,18 @@ th,td{padding:12px;text-align:left;border-bottom:1px solid #e5e7eb}
 
 
 def generate(ledger_path: Path, output_path: Path, ra: str = "RA7", gpci: float = 1.0):
-    results = [json.loads(l) for l in ledger_path.read_text().splitlines() if l.strip()]
-    critical = sum(1 for r in results if (r.get("risk_category") or r.get("risk")) == "CRITICAL_OVERCHARGE")
+    results = [
+        json.loads(length_bytes)
+        for length_bytes in ledger_path.read_text().splitlines()
+        if length_bytes.strip()
+    ]
+    critical = sum(
+        1 for r in results if (r.get("risk_category") or r.get("risk")) == "CRITICAL_OVERCHARGE"
+    )
     nsa = sum(1 for r in results if r.get("nsa_violation") is True)
-    html = Template(TPL).render(rating_area=ra, gpci=gpci, total=len(results), critical=critical, nsa=nsa, results=results)
+    html = Template(TPL).render(
+        rating_area=ra, gpci=gpci, total=len(results), critical=critical, nsa=nsa, results=results
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(html)
     print(f"Report: {output_path}")
